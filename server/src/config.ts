@@ -6,7 +6,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().default(""),
   CLIENT_ORIGIN: z.string().default("http://localhost:5173"),
   HUE_BRIDGE_KEY: z.string().default(""),
-  HUE_BRIDGE_IP: z.string().default("")
+  HUE_BRIDGE_IP: z.string().default(""),
+  // Home location for sun calculations. Optional so tests/CI start without it.
+  LATITUDE: z.coerce.number().min(-90).max(90).optional(),
+  LONGITUDE: z.coerce.number().min(-180).max(180).optional(),
 });
 
 export const config = envSchema.parse(process.env);

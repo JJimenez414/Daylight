@@ -16,6 +16,29 @@ export const healthApi = {
   get: () => api.get<Health>("/health").then((r) => r.data),
 };
 
+// GET /api/outside: the sun right now at home
+export type Outside = {
+  now: string; // ISO
+  sunrise: string; // ISO
+  sunset: string; // ISO
+  elevation: number; // degrees; negative = below the horizon
+  dayProgress: number; // 0 at sunrise, 1 at sunset; outside 0-1 at night
+  // The dark-enough decision, made on the server (sun below 6° or heavy clouds)
+  verdict: {
+    darkEnough: boolean;
+    reason: string; // e.g. "Sun is low (below 6°)"
+  };
+  weather: {
+    cloudCover: number; // %
+    solarRadiation: number; // W/m²
+    fetchedAt: string; // ISO
+  } | null; // null until Open-Meteo has answered
+};
+
+export const outsideApi = {
+  get: () => api.get<Outside>("/outside").then((r) => r.data),
+};
+
 // Only the fields that changed, e.g. { on: false } or { brightness: 40 }
 export type LightStateChange = {
   on?: boolean;
