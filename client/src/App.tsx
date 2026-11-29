@@ -1,49 +1,30 @@
-import { useState } from "react";
-import { healthApi, type Health } from "./lib/api";
+import { Activity } from "./components/Activity";
+import { Header } from "./components/Header";
+import { LightsSection } from "./components/lights/LightsSection";
+import { MotionSensors } from "./components/MotionSensors";
+import { OutsideNow } from "./components/OutsideNow";
+import { Routines } from "./components/Routines";
+import { UpNext } from "./components/UpNext";
+import { mockLights } from "./mock/dashboard";
 
 export function App() {
-  const [health, setHealth] = useState<Health | null>(null);
-  const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  async function checkHealth() {
-    setLoading(true);
-    setError(false);
-    try {
-      setHealth(await healthApi.get());
-    } catch {
-      setHealth(null);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-50 text-slate-900">
-      <h1 className="text-3xl font-bold">☀️ Daylight</h1>
+    <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
+      <Header />
 
-      <button
-        onClick={checkHealth}
-        disabled={loading}
-        className="rounded bg-amber-500 px-5 py-2 font-medium text-white hover:bg-amber-600 disabled:opacity-50"
-      >
-        {loading ? "Checking…" : "Check backend health"}
-      </button>
+      <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
+        <OutsideNow />
+        <UpNext />
+      </div>
 
-      {health && (
-        <div className="text-center">
-          <p className="text-green-700">
-            ✅ API {health.status} — up for {Math.round(health.uptime)}s
-          </p>
-          {health.database === "ok" ? (
-            <p className="text-green-700">✅ Database connected</p>
-          ) : (
-            <p className="text-red-600">❌ Database not reachable — check DATABASE_URL</p>
-          )}
-        </div>
-      )}
-      {error && <p className="text-red-600">Cannot reach the API. Is the server running?</p>}
+      <LightsSection room="Living room" lights={mockLights} />
+
+      <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+        <Routines />
+        <MotionSensors />
+      </div>
+
+      <Activity />
     </main>
   );
 }
