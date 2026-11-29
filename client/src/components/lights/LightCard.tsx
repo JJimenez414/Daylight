@@ -24,7 +24,7 @@ export function LightCard({ light, error, onToggle, onBrightnessChange }: LightC
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h3 className="text-xl font-semibold">{light.name}</h3>
-          <p className="mt-1 text-ink-soft">{light.status}</p>
+          <p className="mt-1 text-ink-soft">{light.status || (light.on ? "On" : "Off")}</p>
         </div>
         <Toggle checked={light.on} label={light.name} onChange={onToggle} />
       </div>

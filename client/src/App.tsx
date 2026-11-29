@@ -5,7 +5,6 @@ import { MotionSensors } from "./components/MotionSensors";
 import { OutsideNow } from "./components/OutsideNow";
 import { Routines } from "./components/Routines";
 import { UpNext } from "./components/UpNext";
-import { mockLights } from "./mock/dashboard";
 
 export function App() {
   return (
@@ -17,7 +16,7 @@ export function App() {
         <UpNext />
       </div>
 
-      <LightsSection room="Living room" lights={mockLights} />
+      <LightsSection room="Living room" />
 
       <div className="grid gap-6 lg:grid-cols-[1.7fr_1fr]">
         <Routines />
