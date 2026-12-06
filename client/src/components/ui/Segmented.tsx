@@ -6,7 +6,12 @@ type SegmentedProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-export function Segmented<T extends string>({ label, value, options, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: SegmentedProps<T>) {
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex rounded-xl bg-muted p-1">
       {options.map((o) => {

@@ -38,7 +38,12 @@ export function triggerTimeOn(routine: ScheduledRoutine, day: Date, loc: Locatio
 
 // Did the routine's trigger time fall in the window (after `from`, up to and including `to`)?
 // The loop calls this with the previous tick and now, so each trigger is seen exactly once.
-export function triggeredBetween(routine: ScheduledRoutine, from: Date, to: Date, loc: Location): Date | null {
+export function triggeredBetween(
+  routine: ScheduledRoutine,
+  from: Date,
+  to: Date,
+  loc: Location,
+): Date | null {
   // Check the calendar days of both ends, so a window crossing midnight isn't missed
   const days = [from, to].map((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
   if (days[0].getTime() === days[1].getTime()) days.pop();
@@ -70,7 +75,11 @@ export function insideWindow(at: Date, start: string | null, end: string | null)
 export type ConditionResult = { ok: true } | { ok: false; reason: string };
 
 // The routine's optional conditions, checked at the moment it triggers
-export function checkConditions(routine: ScheduledRoutine, at: Date, loc: Location): ConditionResult {
+export function checkConditions(
+  routine: ScheduledRoutine,
+  at: Date,
+  loc: Location,
+): ConditionResult {
   const dayBit = 1 << at.getDay(); // getDay: Sun=0 ... Sat=6
   if ((routine.days & dayBit) === 0) {
     return { ok: false, reason: "not one of its days" };
@@ -84,7 +93,10 @@ export function checkConditions(routine: ScheduledRoutine, at: Date, loc: Locati
   if (routine.maxSunElevation !== null) {
     const elevation = SunCalc.getPosition(at, loc.lat, loc.lon).altitude; // degrees in suncalc 2.x
     if (elevation >= routine.maxSunElevation) {
-      return { ok: false, reason: `sun at ${elevation.toFixed(1)}°, not below ${routine.maxSunElevation}°` };
+      return {
+        ok: false,
+        reason: `sun at ${elevation.toFixed(1)}°, not below ${routine.maxSunElevation}°`,
+      };
     }
   }
 

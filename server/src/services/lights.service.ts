@@ -1,5 +1,10 @@
 import { prisma } from "../db/prisma.js";
-import { getBridgeLights, setBridgeLightState, type BridgeLight, type LightStateChange } from "../lib/hue.js";
+import {
+  getBridgeLights,
+  setBridgeLightState,
+  type BridgeLight,
+  type LightStateChange,
+} from "../lib/hue.js";
 import { HttpError } from "../lib/http-error.js";
 import { logger } from "../lib/logger.js";
 
@@ -7,7 +12,7 @@ import { logger } from "../lib/logger.js";
 // Existing lights (same hueId) are skipped, so this is safe to run repeatedly.
 export async function syncLightsFromBridge() {
   const bridgeLights = await getBridgeLights();
-  
+
   const result = await prisma.lights.createMany({
     // Only the columns the table has; live state stays on the bridge. active defaults to true
     data: bridgeLights.map((l) => ({ hueId: l.hueId, name: l.name })),
