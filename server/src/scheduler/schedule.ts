@@ -90,3 +90,25 @@ export function checkConditions(routine: ScheduledRoutine, at: Date, loc: Locati
 
   return { ok: true };
 }
+
+// The routines still to run today (after `now`, before midnight), earliest first.
+// Uses the same rules as the scheduler loop, so a routine that would be skipped
+// (wrong day, outside its window, sun too high) isn't listed.
+export function upcomingToday<R extends ScheduledRoutine>(
+  routines: R[],
+  now: Date,
+  loc: Location,
+): { routine: R; at: Date }[] {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const upcoming: { routine: R; at: Date }[] = [];
+
+  for (const routine of routines) {
+    const at = triggerTimeOn(routine, today, loc);
+    // A sun offset can push the trigger to another calendar day: that's not "today"
+    if (!at || at <= now || at.getDate() !== today.getDate()) continue;
+    if (!checkConditions(routine, at, loc).ok) continue;
+    upcoming.push({ routine, at });
+  }
+
+  return upcoming.sort((a, b) => a.at.getTime() - b.at.getTime());
+}

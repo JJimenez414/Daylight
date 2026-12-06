@@ -5,6 +5,7 @@ import {
   deleteRoutine,
   getRoutine,
   listRoutines,
+  listUpcomingRoutines,
   setRoutineEnabled,
   updateRoutine,
 } from "../services/routines.service.js";
@@ -25,6 +26,11 @@ export const postRoutine: RequestHandler = async (req, res) => {
 // GET /api/routines -> { results: [...] }
 export const getRoutines: RequestHandler = async (_req, res) => {
   res.json({ results: await listRoutines() });
+};
+
+// GET /api/routines/upcoming -> { results: [...] }: today's routines still to run, earliest first
+export const getUpcomingRoutines: RequestHandler = async (_req, res) => {
+  res.json({ results: await listUpcomingRoutines() });
 };
 
 // GET /api/routines/:id -> the routine
