@@ -46,7 +46,8 @@ function SunArc({ progress }: { progress: number }) {
   );
 }
 
-const formatTime = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const formatTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 
 export function OutsideNow() {
   const [sun, setSun] = useState<Outside | null>(null);
@@ -68,8 +69,16 @@ export function OutsideNow() {
 
   const verdict = sun
     ? sun.verdict.darkEnough
-      ? { text: "Dark enough · lights allowed", style: "bg-accent-soft text-accent-ink" }
-      : { text: "Bright outside · lights held off", style: "bg-muted text-ink-soft" }
+      ? {
+          short: "Dark enough",
+          text: "Dark enough · lights allowed",
+          style: "bg-accent-soft text-accent-ink",
+        }
+      : {
+          short: "Bright outside",
+          text: "Bright outside · lights held off",
+          style: "bg-muted text-ink-soft",
+        }
     : null;
 
   // Sun is calculated, weather is from Open-Meteo (null until it answers), indoor light has no sensor yet
@@ -77,25 +86,36 @@ export function OutsideNow() {
   const stats = [
     { label: "Sun elevation", value: sun ? `${sun.elevation}°` : "–", unit: "" },
     { label: "Cloud cover", value: weather ? `${weather.cloudCover}%` : "–", unit: "" },
-    { label: "Solar radiation", value: weather ? `${weather.solarRadiation}` : "–", unit: weather ? "W/m²" : "" },
+    {
+      label: "Solar radiation",
+      value: weather ? `${weather.solarRadiation}` : "–",
+      unit: weather ? "W/m²" : "",
+    },
     { label: "Indoor light", value: "–", unit: "" },
   ];
 
   // e.g. "updated 6 min ago", measured against the server's clock
   const weatherAge =
-    weather && sun ? Math.round((new Date(sun.now).getTime() - new Date(weather.fetchedAt).getTime()) / 60_000) : null;
+    weather && sun
+      ? Math.round((new Date(sun.now).getTime() - new Date(weather.fetchedAt).getTime()) / 60_000)
+      : null;
 
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-display text-2xl font-semibold">Outside now</h2>
-        {verdict && <span className={`rounded-full px-4 py-1.5 font-medium ${verdict.style}`}>{verdict.text}</span>}
+        <h2 className="font-display text-xl font-semibold sm:text-2xl">Outside now</h2>
+        {verdict && (
+          <span className={`rounded-full px-4 py-1.5 font-medium ${verdict.style}`}>
+            <span className="sm:hidden">{verdict.short}</span>
+            <span className="hidden sm:inline">{verdict.text}</span>
+          </span>
+        )}
       </div>
 
       {error && !sun ? (
         <p className="mt-6 text-ink-soft">Couldn't load the sun position. Is the server running?</p>
       ) : (
-        <div className="mt-6 grid items-center gap-8 md:grid-cols-[1.3fr_1fr]">
+        <div className="mt-4 grid items-center gap-5 sm:mt-6 sm:gap-8 md:grid-cols-[1.3fr_1fr]">
           <div>
             <SunArc progress={sun?.dayProgress ?? -1} />
             <div className="mt-4 flex justify-between text-ink-soft">
@@ -104,13 +124,19 @@ export function OutsideNow() {
             </div>
           </div>
 
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-6">
+          {/* Phones: grey tiles; wider screens: plain figures */}
+          <dl className="grid grid-cols-2 gap-3 sm:gap-x-8 sm:gap-y-6">
             {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="text-ink-soft">{s.label}</dt>
-                <dd className="mt-1 whitespace-nowrap font-display text-3xl font-bold xl:text-4xl">
+              <div
+                key={s.label}
+                className="rounded-xl bg-muted p-4 sm:rounded-none sm:bg-transparent sm:p-0"
+              >
+                <dt className="text-sm text-ink-soft sm:text-base">{s.label}</dt>
+                <dd className="mt-1 whitespace-nowrap font-display text-2xl font-bold sm:text-3xl xl:text-4xl">
                   {s.value}
-                  {s.unit && <span className="ml-1 text-lg font-semibold text-ink-soft">{s.unit}</span>}
+                  {s.unit && (
+                    <span className="ml-1 text-lg font-semibold text-ink-soft">{s.unit}</span>
+                  )}
                 </dd>
               </div>
             ))}
@@ -119,7 +145,7 @@ export function OutsideNow() {
       )}
 
       {sun && (
-        <p className="mt-8 text-ink-soft">
+        <p className="mt-5 text-sm text-ink-soft sm:mt-8 sm:text-base">
           {/* Why the badge says what it says, then where the weather came from */}
           {sun.verdict.reason}
           {weatherAge !== null &&

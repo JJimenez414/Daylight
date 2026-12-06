@@ -51,3 +51,35 @@ body {
   border: 2px solid var(--color-accent);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
 }
+
+/* Bottom sheet (phones): a <dialog> pinned to the bottom, up to half the screen, sliding up */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 55vh;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 0;
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+.sheet[open] {
+  animation: sheet-up 200ms ease-out;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
