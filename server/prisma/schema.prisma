@@ -18,6 +18,7 @@ model lights {
 
   routines routines[]
   override overrides?
+  activity activity[]
 
   @@map("lights")
 }
@@ -62,6 +63,8 @@ model routines {
   kelvin            Int? // 2000-6500, convert to mirek when calling the bridge
   transitionMinutes Int     @default(0) @map("transition_minutes") // e.g. 30 for a slow wake-up ramp
 
+  activity activity[]
+
   @@index([lightId])
   @@map("routines")
 }
@@ -73,4 +76,36 @@ model overrides {
   lockedUntil DateTime @map("locked_until") @db.Timestamptz(3)
 
   @@map("overrides")
+}
+
+enum ActivityStatus {
+  ran
+  skipped
+  failed
+
+  @@map("activity_status")
+}
+
+// One row each time a routine's trigger time came up, whatever the outcome.
+// Kept after the routine or light is deleted (links go null; the copied names keep the entry readable).
+model activity {
+  id         Int            @id @default(autoincrement())
+  occurredAt DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(3)
+  status     ActivityStatus
+  detail     String? // skip reason or error message
+
+  routineId Int?      @map("routine_id")
+  routine   routines? @relation(fields: [routineId], references: [id], onDelete: SetNull)
+  lightId   Int?      @map("light_id")
+  light     lights?   @relation(fields: [lightId], references: [id], onDelete: SetNull)
+
+  // Copied at run time, so old entries still read right after a rename or delete
+  routineName String  @map("routine_name")
+  lightName   String  @map("light_name")
+  actionOn    Boolean @map("action_on")
+  brightness  Int?
+  kelvin      Int?
+
+  @@index([occurredAt(sort: Desc)])
+  @@map("activity")
 }

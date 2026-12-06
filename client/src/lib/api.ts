@@ -95,6 +95,26 @@ export const routinesApi = {
   remove: (id: number) => api.delete(`/routines/${id}`),
 };
 
+// One entry from GET /api/activity: what happened when a routine's trigger time came up
+export type ApiActivity = {
+  id: number;
+  occurredAt: string; // ISO
+  status: "ran" | "skipped" | "failed";
+  detail: string | null; // skip reason or error message
+  routineId: number | null; // null once the routine is deleted
+  lightId: number | null;
+  routineName: string;
+  lightName: string;
+  actionOn: boolean;
+  brightness: number | null;
+  kelvin: number | null;
+};
+
+export const activityApi = {
+  // Last 24 hours, newest first
+  list: () => api.get<{ results: ApiActivity[] }>("/activity").then((r) => r.data.results),
+};
+
 // Turn a failed request into readable messages.
 // Validation errors (400) come back as { error, issues: [{ path, message }] }; others as { error }.
 export function errorMessages(err: unknown): string[] {
