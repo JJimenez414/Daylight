@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkConditions, insideWindow, triggeredBetween, triggerTimeOn, type ScheduledRoutine } from "./schedule.js";
+import {
+  checkConditions,
+  insideWindow,
+  triggeredBetween,
+  triggerTimeOn,
+  upcomingToday,
+  type ScheduledRoutine,
+} from "./schedule.js";
 
 const austin = { lat: 30.48, lon: -97.79 };
 
@@ -94,5 +101,33 @@ describe("checkConditions", () => {
     const sun = { ...base, triggerType: "sun" as const, sunEvent: "sunset" as const, startTime: "15:30", endTime: "23:30" };
     expect(checkConditions(sun, d(2026, 12, 7, 17, 30), austin).ok).toBe(true);
     expect(checkConditions({ ...sun, startTime: "18:00" }, d(2026, 12, 7, 17, 30), austin).ok).toBe(false);
+  });
+});
+
+describe("upcomingToday", () => {
+  const named = (name: string, r: Partial<ScheduledRoutine>) => ({ ...base, ...r, name });
+
+  it("lists only routines still to come today, earliest first", () => {
+    const routines = [
+      named("night", { startTime: "22:00" }),
+      named("morning", { startTime: "07:00" }), // already passed
+      named("sunset", { triggerType: "sun", sunEvent: "sunset", startTime: null }),
+      named("noon", { startTime: "12:30" }),
+    ];
+    const result = upcomingToday(routines, d(2026, 12, 7, 9, 0), austin);
+    expect(result.map((u) => u.routine.name)).toEqual(["noon", "sunset", "night"]);
+    expect(result[0].at).toEqual(d(2026, 12, 7, 12, 30));
+  });
+
+  it("skips routines that wouldn't run today", () => {
+    const routines = [
+      named("weekends", { startTime: "20:00", days: 65 }), // Dec 7 is a Monday
+      named("sun too high", { startTime: "13:00", maxSunElevation: 6 }),
+    ];
+    expect(upcomingToday(routines, d(2026, 12, 7, 9, 0), austin)).toEqual([]);
+  });
+
+  it("is empty once everything has run", () => {
+    expect(upcomingToday([named("morning", {})], d(2026, 12, 7, 23, 0), austin)).toEqual([]);
   });
 });

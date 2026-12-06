@@ -81,8 +81,12 @@ export type ApiRoutine = {
 // What create and edit send: every field except the server-made ones
 export type RoutineBody = Omit<ApiRoutine, "id" | "light" | "lightId"> & { lightId: number | null };
 
+// One of today's routines still to run, as GET /api/routines/upcoming returns it
+export type UpcomingRoutine = ApiRoutine & { triggerAt: string }; // ISO, when it will trigger today
+
 export const routinesApi = {
   list: () => api.get<{ results: ApiRoutine[] }>("/routines").then((r) => r.data.results),
+  upcoming: () => api.get<{ results: UpcomingRoutine[] }>("/routines/upcoming").then((r) => r.data.results),
   get: (id: number) => api.get<ApiRoutine>(`/routines/${id}`).then((r) => r.data),
   create: (routine: RoutineBody) => api.post<ApiRoutine>("/routines", routine).then((r) => r.data),
   update: (id: number, routine: RoutineBody) => api.put<ApiRoutine>(`/routines/${id}`, routine).then((r) => r.data),

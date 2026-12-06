@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { prisma } from "../db/prisma.js";
+import { config } from "../config.js";
 import { HttpError } from "../lib/http-error.js";
+import { upcomingToday } from "../scheduler/schedule.js";
 
 // "HH:MM", 24-hour, e.g. "07:30" or "23:05"
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use 24-hour HH:MM, e.g. 07:30");
@@ -108,4 +110,23 @@ export async function listRoutines() {
     orderBy: { id: "desc" },
     include: { light: { select: { name: true } } },
   });
+}
+
+// Today's routines that haven't triggered yet, earliest first (for the "Up next" card).
+// Only enabled routines on active lights that would actually run.
+export async function listUpcomingRoutines(now = new Date()) {
+  const { LATITUDE: lat, LONGITUDE: lon } = config;
+  if (lat === undefined || lon === undefined) {
+    throw new HttpError(503, "LATITUDE and LONGITUDE are not configured");
+  }
+
+  const routines = await prisma.routines.findMany({
+    where: { enabled: true, light: { active: true } },
+    include: { light: { select: { name: true } } },
+  });
+
+  return upcomingToday(routines, now, { lat, lon }).map(({ routine, at }) => ({
+    ...routine,
+    triggerAt: at.toISOString(),
+  }));
 }
