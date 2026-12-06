@@ -61,26 +61,40 @@ export function Routines() {
 
   return (
     <Card>
-      <div className="flex items-center justify-between gap-4 border-b border-line pb-6">
-        <h2 className="font-display text-2xl font-semibold">Routines</h2>
-        <Link to="/routines/new" className="rounded-xl border border-line px-6 py-3 font-medium hover:bg-muted">
-          + New routine
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-4 sm:pb-6">
+        <h2 className="font-display text-xl font-semibold sm:text-2xl">Routines</h2>
+        <Link
+          to="/routines/new"
+          className="font-semibold text-accent-ink hover:underline sm:rounded-xl sm:border sm:border-line sm:px-6 sm:py-3 sm:font-medium sm:text-ink sm:hover:bg-muted sm:hover:no-underline"
+        >
+          + New<span className="hidden sm:inline"> routine</span>
         </Link>
       </div>
 
-      {loadError && <p className="pt-6 text-ink-soft">Couldn't load routines. Is the server running?</p>}
-      {!loadError && (routines === null || routines.length === 0) && <p className="pt-6 text-ink-soft">–</p>}
+      {loadError && (
+        <p className="pt-6 text-ink-soft">Couldn't load routines. Is the server running?</p>
+      )}
+      {!loadError && (routines === null || routines.length === 0) && (
+        <p className="pt-6 text-ink-soft">–</p>
+      )}
 
       {routines && routines.length > 0 && (
         <ul className="divide-y divide-line">
           {routines.map((r) => (
-            <li key={r.id} className="flex items-center justify-between gap-6 py-6 last:pb-0">
+            <li
+              key={r.id}
+              className="flex items-center justify-between gap-4 py-5 last:pb-0 sm:gap-6 sm:py-6"
+            >
               <div className={`min-w-0 ${r.enabled ? "" : "opacity-60"}`}>
                 <p>
-                  <span className="text-xl font-semibold">{r.name}</span>
-                  <span className="ml-2.5 text-ink-soft">{r.light?.name}</span>
+                  <span className="text-lg font-semibold sm:text-xl">{r.name}</span>
+                  <span className="ml-2.5 hidden text-ink-soft sm:inline">{r.light?.name}</span>
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
+                {/* Phones: one line of text instead of chips */}
+                <p className="mt-1 text-ink-soft sm:hidden">
+                  {[r.light?.name, ...summarize(fromApi(r))].filter(Boolean).join(" · ")}
+                </p>
+                <div className="mt-3 hidden flex-wrap gap-2 sm:flex">
                   {summarize(fromApi(r)).map((c) => (
                     <Chip key={c} variant="outline">
                       {c}
@@ -88,7 +102,10 @@ export function Routines() {
                   ))}
                 </div>
                 <div className="mt-3 flex gap-4 text-sm">
-                  <Link to={`/routines/${r.id}/edit`} className="font-medium text-accent-ink hover:underline">
+                  <Link
+                    to={`/routines/${r.id}/edit`}
+                    className="font-medium text-accent-ink hover:underline"
+                  >
                     Edit
                   </Link>
                   <button
@@ -125,8 +142,8 @@ export function Routines() {
         onCancel={() => setToDelete(null)}
       >
         <p>
-          <span className="font-medium text-ink">{toDelete?.name}</span> will stop running and be removed. This can't
-          be undone.
+          <span className="font-medium text-ink">{toDelete?.name}</span> will stop running and be
+          removed. This can't be undone.
         </p>
       </ConfirmDialog>
     </Card>
