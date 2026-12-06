@@ -27,8 +27,10 @@ export type BridgeLight = {
 };
 
 export type LightStateChange = {
-    on ?: boolean;
-    brightness?: number
+    on?: boolean;
+    brightness?: number; // 1-100
+    kelvin?: number; // 2000-6500; sent to the bridge as mirek
+    transitionMs?: number; // fade duration; 0 = instant
 }
 
 const hueAgent = new Agent({
@@ -70,6 +72,12 @@ export async function setBridgeLightState(hueId: string, change: LightStateChang
     const body: Record<string, unknown> = {};
     if (change.on !== undefined) body.on = {on: change.on};
     if (change.brightness !== undefined) body.dimming = {brightness: change.brightness};
+    if (change.kelvin !== undefined) {
+        // Hue measures color temperature in mirek (1,000,000 / kelvin), within 153-500
+        const mirek = Math.round(1_000_000 / change.kelvin);
+        body.color_temperature = { mirek: Math.min(500, Math.max(153, mirek)) };
+    }
+    if (change.transitionMs !== undefined) body.dynamics = { duration: change.transitionMs };
 
     const res = await fetch(`https://${config.HUE_BRIDGE_IP}/clip/v2/resource/light/${hueId}`, {
         method: "PUT",

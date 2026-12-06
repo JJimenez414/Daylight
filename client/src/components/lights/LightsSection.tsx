@@ -11,6 +11,9 @@ type LightsSectionProps = {
 // so dragging sends one request instead of dozens.
 const BRIGHTNESS_DELAY_MS = 300;
 
+// How often to re-read the lights, so changes from routines or the Hue app show up
+const REFRESH_MS = 10_000;
+
 // Turn an API light into what a card needs. Until the server sends live
 // bridge state, on/brightness/kelvin fall back to defaults.
 function toLightView(light: ApiLight): LightView {
@@ -37,6 +40,16 @@ export function LightsSection({ room }: LightsSectionProps) {
   const timers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
   const beforeDrag = useRef<Record<number, LightView>>({});
 
+  // Lights with a change in progress (dragging, or a request still being sent), counted per light
+  // so two quick changes don't clear each other. Refreshes leave these cards alone.
+  const busy = useRef(new Map<number, number>());
+  const markBusy = (id: number) => busy.current.set(id, (busy.current.get(id) ?? 0) + 1);
+  const unmarkBusy = (id: number) => {
+    const left = (busy.current.get(id) ?? 1) - 1;
+    if (left > 0) busy.current.set(id, left);
+    else busy.current.delete(id);
+  };
+
   async function loadLights() {
     setLoading(true);
     setLoadError(false);
@@ -50,9 +63,28 @@ export function LightsSection({ room }: LightsSectionProps) {
     }
   }
 
-  // Load once when the section first appears
+  // Quiet refresh: no loading placeholders, no error box; keeps the last known state if it fails
+  async function refreshLights() {
+    if (document.hidden) return; // tab in the background: don't bother
+    try {
+      const results = await lightsApi.list();
+      setLights((current) =>
+        results.map((r) => {
+          const fresh = toLightView(r);
+          // Keep what's on screen for a light the user is changing right now
+          return busy.current.has(fresh.id) ? (current.find((l) => l.id === fresh.id) ?? fresh) : fresh;
+        }),
+      );
+    } catch {
+      // The next refresh will try again
+    }
+  }
+
+  // Load when the section first appears, then refresh every REFRESH_MS
   useEffect(() => {
     loadLights();
+    const timer = setInterval(refreshLights, REFRESH_MS);
+    return () => clearInterval(timer); // stop when leaving the dashboard
   }, []);
 
   function updateLight(id: number, change: Partial<LightView>) {
@@ -67,10 +99,13 @@ export function LightsSection({ room }: LightsSectionProps) {
     } catch {
       updateLight(id, previous);
       setErrors((e) => ({ ...e, [id]: "Couldn't update the light. Try again." }));
+    } finally {
+      unmarkBusy(id); // refreshes may update this card again
     }
   }
 
   function handleToggle(light: LightView, on: boolean) {
+    markBusy(light.id);
     updateLight(light.id, { on }); // show it right away
     send(light.id, { on }, light);
   }
@@ -78,7 +113,10 @@ export function LightsSection({ room }: LightsSectionProps) {
   function handleBrightness(light: LightView, brightness: number) {
     // Remember the state from before this drag, then show the new value right away.
     // Moving the slider on a light that's off turns it on.
-    beforeDrag.current[light.id] ??= light;
+    if (!beforeDrag.current[light.id]) {
+      markBusy(light.id); // once per drag; cleared when its request finishes
+      beforeDrag.current[light.id] = light;
+    }
     updateLight(light.id, { brightness, on: true });
 
     clearTimeout(timers.current[light.id]);
