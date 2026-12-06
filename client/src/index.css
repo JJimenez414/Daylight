@@ -1,1 +1,85 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+
+  --color-page: #f4f2ee;
+  --color-card: #ffffff;
+  --color-line: #e7e4de;
+  --color-muted: #f1efea;
+  --color-ink: #1b1b1b;
+  --color-ink-soft: #5f5c57;
+  --color-accent: #b5541c;
+  --color-accent-soft: #fbeee3;
+  --color-accent-ink: #9a3f0c;
+  --color-night: #1c1d20;
+  --color-night-line: #3a3b40;
+  --color-off: #bdb9b2;
+}
+
+body {
+  @apply bg-page font-sans text-ink antialiased;
+}
+
+/* Brightness slider: thick rounded bar filled up to --fill, small white thumb */
+.brightness-slider {
+  appearance: none;
+  height: 0.625rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-muted) var(--fill));
+}
+.brightness-slider:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+.brightness-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+.brightness-slider::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+
+/* Bottom sheet (phones): a <dialog> pinned to the bottom, up to half the screen, sliding up */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 55vh;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 0;
+  background: var(--color-card);
+  color: var(--color-ink);
+}
+.sheet[open] {
+  animation: sheet-up 200ms ease-out;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
