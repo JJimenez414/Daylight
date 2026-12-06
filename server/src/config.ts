@@ -10,6 +10,11 @@ const envSchema = z.object({
   // Home location for sun calculations. Optional so tests/CI start without it.
   LATITUDE: z.coerce.number().min(-90).max(90).optional(),
   LONGITUDE: z.coerce.number().min(-180).max(180).optional(),
+  // Run routines automatically. Set to "false" on a second copy of the server so lights aren't switched twice.
+  SCHEDULER_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
 });
 
 export const config = envSchema.parse(process.env);

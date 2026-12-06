@@ -58,6 +58,55 @@ export type ApiLight = {
   kelvin: number | null; // null when the lamp isn't in white mode or the bridge is unreachable
 };
 
+// A saved routine, as GET/POST /api/routines return it (one row of the routines table)
+export type ApiRoutine = {
+  id: number;
+  name: string;
+  enabled: boolean;
+  lightId: number;
+  triggerType: "sun" | "time";
+  sunEvent: "sunrise" | "sunset" | null;
+  offsetMinutes: number;
+  maxSunElevation: number | null;
+  startTime: string | null; // "HH:MM"
+  endTime: string | null; // "HH:MM"
+  days: number; // bitmask
+  actionOn: boolean;
+  brightness: number | null;
+  kelvin: number | null;
+  transitionMinutes: number;
+  light?: { name: string }; // included by GET /api/routines
+};
+
+// What create and edit send: every field except the server-made ones
+export type RoutineBody = Omit<ApiRoutine, "id" | "light" | "lightId"> & { lightId: number | null };
+
+export const routinesApi = {
+  list: () => api.get<{ results: ApiRoutine[] }>("/routines").then((r) => r.data.results),
+  get: (id: number) => api.get<ApiRoutine>(`/routines/${id}`).then((r) => r.data),
+  create: (routine: RoutineBody) => api.post<ApiRoutine>("/routines", routine).then((r) => r.data),
+  update: (id: number, routine: RoutineBody) => api.put<ApiRoutine>(`/routines/${id}`, routine).then((r) => r.data),
+  setEnabled: (id: number, enabled: boolean) =>
+    api.patch<ApiRoutine>(`/routines/${id}`, { enabled }).then((r) => r.data),
+  remove: (id: number) => api.delete(`/routines/${id}`),
+};
+
+// Turn a failed request into readable messages.
+// Validation errors (400) come back as { error, issues: [{ path, message }] }; others as { error }.
+export function errorMessages(err: unknown): string[] {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as
+      | { error?: string; issues?: { path: (string | number)[]; message: string }[] }
+      | undefined;
+    if (data?.issues?.length) {
+      return data.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message));
+    }
+    if (data?.error) return [data.error];
+    if (!err.response) return ["Can't reach the server. Is it running?"];
+  }
+  return ["Something went wrong. Try again."];
+}
+
 export const lightsApi = {
   // GET /api/lights/list  ->  { results: ApiLight[] }
   list: () => api.get<{ results: ApiLight[] }>("/lights/list").then((r) => r.data.results),
