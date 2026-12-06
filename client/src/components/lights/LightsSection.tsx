@@ -129,7 +129,7 @@ export function LightsSection({ room }: LightsSectionProps) {
 
   return (
     <section>
-      <h2 className="mb-4 font-display text-2xl font-semibold">Lights · {room}</h2>
+      <h2 className="mb-3 font-display text-xl font-semibold sm:mb-4 sm:text-2xl">Lights · {room}</h2>
 
       {loading && (
         <div className="grid gap-6 md:grid-cols-2" aria-busy="true">
@@ -158,7 +158,7 @@ export function LightsSection({ room }: LightsSectionProps) {
       )}
 
       {!loading && !loadError && lights.length > 0 && (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           {lights.map((light) => (
             <LightCard
               key={light.id}

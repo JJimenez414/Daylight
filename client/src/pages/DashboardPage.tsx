@@ -1,4 +1,4 @@
-import { Activity } from "../components/Activity";
+import { Activity, ActivitySheet } from "../components/Activity";
 import { Header } from "../components/Header";
 import { LightsSection } from "../components/lights/LightsSection";
 import { MotionSensors } from "../components/MotionSensors";
@@ -8,7 +8,7 @@ import { UpNext } from "../components/UpNext";
 
 export function DashboardPage() {
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
+    <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6 pb-24 sm:space-y-8 sm:px-8 sm:py-12">
       <Header />
 
       <div className="grid gap-6 lg:grid-cols-[1.8fr_1fr]">
@@ -24,6 +24,7 @@ export function DashboardPage() {
       </div>
 
       <Activity />
+      <ActivitySheet />
     </main>
   );
 }
