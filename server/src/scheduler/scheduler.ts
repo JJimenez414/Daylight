@@ -97,5 +97,7 @@ export function startScheduler() {
   // Keep the activity table small: drop old entries now and once a day
   void pruneActivity();
   setInterval(() => void pruneActivity(), PRUNE_MS);
-  logger.info(`Scheduler started (every ${TICK_MS / 1000}s, time zone ${Intl.DateTimeFormat().resolvedOptions().timeZone})`);
+  logger.info(
+    `Scheduler started (every ${TICK_MS / 1000}s, time zone ${Intl.DateTimeFormat().resolvedOptions().timeZone})`,
+  );
 }

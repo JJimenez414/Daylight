@@ -21,7 +21,8 @@ const base: ScheduledRoutine = {
 };
 
 // Local-time helper: d(2026, 12, 7, 7, 0) = Dec 7 2026, 07:00 (a Monday)
-const d = (y: number, mo: number, day: number, h = 0, mi = 0, s = 0) => new Date(y, mo - 1, day, h, mi, s);
+const d = (y: number, mo: number, day: number, h = 0, mi = 0, s = 0) =>
+  new Date(y, mo - 1, day, h, mi, s);
 
 describe("triggerTimeOn", () => {
   it("time trigger fires at HH:MM that day", () => {
@@ -29,7 +30,11 @@ describe("triggerTimeOn", () => {
   });
 
   it("sun trigger applies the offset to sunset", () => {
-    const atSunset = triggerTimeOn({ ...base, triggerType: "sun", sunEvent: "sunset" }, d(2026, 12, 7), austin)!;
+    const atSunset = triggerTimeOn(
+      { ...base, triggerType: "sun", sunEvent: "sunset" },
+      d(2026, 12, 7),
+      austin,
+    )!;
     const before = triggerTimeOn(
       { ...base, triggerType: "sun", sunEvent: "sunset", offsetMinutes: -30 },
       d(2026, 12, 7),
@@ -43,24 +48,28 @@ describe("triggerTimeOn", () => {
 
 describe("triggeredBetween", () => {
   it("fires once when the trigger time is inside the window", () => {
-    expect(triggeredBetween(base, d(2026, 12, 7, 6, 59, 40), d(2026, 12, 7, 7, 0, 10), austin)).toEqual(
-      d(2026, 12, 7, 7, 0),
-    );
+    expect(
+      triggeredBetween(base, d(2026, 12, 7, 6, 59, 40), d(2026, 12, 7, 7, 0, 10), austin),
+    ).toEqual(d(2026, 12, 7, 7, 0));
   });
 
   it("does not fire again in the next window", () => {
-    expect(triggeredBetween(base, d(2026, 12, 7, 7, 0, 10), d(2026, 12, 7, 7, 0, 40), austin)).toBeNull();
+    expect(
+      triggeredBetween(base, d(2026, 12, 7, 7, 0, 10), d(2026, 12, 7, 7, 0, 40), austin),
+    ).toBeNull();
   });
 
   it("does not fire for a time that already passed before the window", () => {
-    expect(triggeredBetween(base, d(2026, 12, 7, 9, 0), d(2026, 12, 7, 9, 0, 30), austin)).toBeNull();
+    expect(
+      triggeredBetween(base, d(2026, 12, 7, 9, 0), d(2026, 12, 7, 9, 0, 30), austin),
+    ).toBeNull();
   });
 
   it("catches a trigger right at midnight when the window crosses it", () => {
     const midnight = { ...base, startTime: "00:00" };
-    expect(triggeredBetween(midnight, d(2026, 12, 7, 23, 59, 50), d(2026, 12, 8, 0, 0, 20), austin)).toEqual(
-      d(2026, 12, 8, 0, 0),
-    );
+    expect(
+      triggeredBetween(midnight, d(2026, 12, 7, 23, 59, 50), d(2026, 12, 8, 0, 0, 20), austin),
+    ).toEqual(d(2026, 12, 8, 0, 0));
   });
 });
 
@@ -98,9 +107,17 @@ describe("checkConditions", () => {
   });
 
   it("applies the time window to sun triggers only", () => {
-    const sun = { ...base, triggerType: "sun" as const, sunEvent: "sunset" as const, startTime: "15:30", endTime: "23:30" };
+    const sun = {
+      ...base,
+      triggerType: "sun" as const,
+      sunEvent: "sunset" as const,
+      startTime: "15:30",
+      endTime: "23:30",
+    };
     expect(checkConditions(sun, d(2026, 12, 7, 17, 30), austin).ok).toBe(true);
-    expect(checkConditions({ ...sun, startTime: "18:00" }, d(2026, 12, 7, 17, 30), austin).ok).toBe(false);
+    expect(checkConditions({ ...sun, startTime: "18:00" }, d(2026, 12, 7, 17, 30), austin).ok).toBe(
+      false,
+    );
   });
 });
 

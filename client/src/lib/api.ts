@@ -86,10 +86,12 @@ export type UpcomingRoutine = ApiRoutine & { triggerAt: string }; // ISO, when i
 
 export const routinesApi = {
   list: () => api.get<{ results: ApiRoutine[] }>("/routines").then((r) => r.data.results),
-  upcoming: () => api.get<{ results: UpcomingRoutine[] }>("/routines/upcoming").then((r) => r.data.results),
+  upcoming: () =>
+    api.get<{ results: UpcomingRoutine[] }>("/routines/upcoming").then((r) => r.data.results),
   get: (id: number) => api.get<ApiRoutine>(`/routines/${id}`).then((r) => r.data),
   create: (routine: RoutineBody) => api.post<ApiRoutine>("/routines", routine).then((r) => r.data),
-  update: (id: number, routine: RoutineBody) => api.put<ApiRoutine>(`/routines/${id}`, routine).then((r) => r.data),
+  update: (id: number, routine: RoutineBody) =>
+    api.put<ApiRoutine>(`/routines/${id}`, routine).then((r) => r.data),
   setEnabled: (id: number, enabled: boolean) =>
     api.patch<ApiRoutine>(`/routines/${id}`, { enabled }).then((r) => r.data),
   remove: (id: number) => api.delete(`/routines/${id}`),
@@ -120,10 +122,11 @@ export const activityApi = {
 export function errorMessages(err: unknown): string[] {
   if (axios.isAxiosError(err)) {
     const data = err.response?.data as
-      | { error?: string; issues?: { path: (string | number)[]; message: string }[] }
-      | undefined;
+      { error?: string; issues?: { path: (string | number)[]; message: string }[] } | undefined;
     if (data?.issues?.length) {
-      return data.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message));
+      return data.issues.map((i) =>
+        i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message,
+      );
     }
     if (data?.error) return [data.error];
     if (!err.response) return ["Can't reach the server. Is it running?"];

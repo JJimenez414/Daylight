@@ -72,7 +72,9 @@ export function LightsSection({ room }: LightsSectionProps) {
         results.map((r) => {
           const fresh = toLightView(r);
           // Keep what's on screen for a light the user is changing right now
-          return busy.current.has(fresh.id) ? (current.find((l) => l.id === fresh.id) ?? fresh) : fresh;
+          return busy.current.has(fresh.id)
+            ? (current.find((l) => l.id === fresh.id) ?? fresh)
+            : fresh;
         }),
       );
     } catch {
@@ -129,7 +131,9 @@ export function LightsSection({ room }: LightsSectionProps) {
 
   return (
     <section>
-      <h2 className="mb-3 font-display text-xl font-semibold sm:mb-4 sm:text-2xl">Lights · {room}</h2>
+      <h2 className="mb-3 font-display text-xl font-semibold sm:mb-4 sm:text-2xl">
+        Lights · {room}
+      </h2>
 
       {loading && (
         <div className="grid gap-6 md:grid-cols-2" aria-busy="true">

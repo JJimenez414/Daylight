@@ -1,5 +1,9 @@
 import type { RequestHandler } from "express";
-import { syncLightsFromBridge, getLightsFromBridge, setLightState } from "../services/lights.service.js";
+import {
+  syncLightsFromBridge,
+  getLightsFromBridge,
+  setLightState,
+} from "../services/lights.service.js";
 import { HttpError } from "../lib/http-error.js";
 
 export const syncLights: RequestHandler = async (_req, res) => {
@@ -9,9 +13,8 @@ export const syncLights: RequestHandler = async (_req, res) => {
 
 export const getLights: RequestHandler = async (_req, res) => {
   const lights = await getLightsFromBridge();
-  res.json(lights)
-}
-
+  res.json(lights);
+};
 
 export const stateLights: RequestHandler = async (req, res) => {
   const id = Number(req.params.id);

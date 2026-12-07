@@ -13,7 +13,16 @@ type ConfirmDialogProps = {
 
 // A modal "are you sure?" box, built on the browser's <dialog>:
 // it traps focus, closes with Esc, and dims the page behind it.
-export function ConfirmDialog({ open, title, children, confirmLabel, busy, error, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  title,
+  children,
+  confirmLabel,
+  busy,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   // <dialog> is opened and closed with methods, not a prop

@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from "react";
 import { activityApi, type ApiActivity } from "../lib/api";
 import { Card } from "./ui/Card";
@@ -65,7 +64,9 @@ export function Activity() {
         <p className="pt-6 text-ink-soft">Couldn't load activity. Is the server running?</p>
       )}
       {!loadError && entries === null && <p className="pt-6 text-ink-soft">–</p>}
-      {entries && entries.length === 0 && <p className="pt-6 text-ink-soft">No routines have run yet today.</p>}
+      {entries && entries.length === 0 && (
+        <p className="pt-6 text-ink-soft">No routines have run yet today.</p>
+      )}
 
       {entries && entries.length > 0 && (
         <ul className="divide-y divide-line">
@@ -81,7 +82,9 @@ export function Activity() {
                 </p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5">
-                <span className="text-sm tabular-nums text-ink-soft">{formatTime(a.occurredAt)}</span>
+                <span className="text-sm tabular-nums text-ink-soft">
+                  {formatTime(a.occurredAt)}
+                </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs ${STATUS_STYLE[a.status]}`}>
                   {STATUS_LABEL[a.status]}
                 </span>
